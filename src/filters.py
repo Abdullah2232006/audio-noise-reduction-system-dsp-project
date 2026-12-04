@@ -1,6 +1,7 @@
 #####################################################################################################
-# Purpose: Implements noise addition (for clean `.wav` testing), reusable IIR (Butterworth)
-# and FIR band-pass filters, and Signal-to-Noise Ratio (SNR) / filter response calculations (accounting for FIR delay).
+# Yara
+#  Purpose: Implements reusable IIR (Butterworth) and FIR band-pass filters, extracts poles and zeros,
+# and plots/saves the Pole-Zero Plot and Frequency & Phase Response (`freqz`) graphs.
 #
 # Notes:
 # - This file acts like a utility/service module of pure functions—no class wrapper is needed.

@@ -8,117 +8,80 @@ The system runs from a simple configuration file (no GUI and no CLI commands). A
 
 ---
 
-## 2. Architecture Explanation
+## 2. Architecture
 
 ![[Architecture Diagram](./DSP%20Project%20Architecture.png)]
 
-The system works in a step-by-step pipeline:
-1. **Input & Preparation:** The audio is loaded or recorded, converted into a standard format, and mixed with test noise.
-2. **Parallel Filtering:** The noisy audio is sent to two filters at the same time—**IIR** and **FIR**—so we can compare them fairly.
-3. **Evaluation & Output:** Both filtered outputs are compared against the input to calculate SNR, generate graphs, save audio files, and play the sound.
-4. **Final Report:** All graphs and comparison results are combined into one PDF report.
+### Data Flow
+`main.py` reads settings from `config.py` and passes data step-by-step between modules:
+1. **`inputs.py`** loads/records audio, preprocesses it to mono `float32`, adds noise, and returns `(clean_audio, noisy_audio, sample_rate)`.
+2. **`filters.py`** runs IIR and FIR band-pass filters in parallel on `noisy_audio`, saves filter plots, and returns the filtered signals and `(b, a)` coefficients.
+3. **Signal Analysis** calculates SNR & MSE and saves the waveform, FFT, DTFT, spectrogram, and convolution plots.
+4. **`output.py`** saves the `.wav` files, creates `report_<timestamp>.pdf` in the date-and-time output folder, and plays back the input and output audio.
 
 ---
 
 ## 3. Block-by-Block Specifications & Recommended Technologies
 
-### 3.1. Audio / `.wav` File (Input Block)
+### 3.1. Audio / `.wav` File (Input Block) — *Menna (`src/inputs.py`)*
 * **What needs to be done:**
-  * Support loading local audio files (`.wav` and other common audio formats).
-  * Support recording live audio from a laptop microphone.
-  * Support receiving audio from an ESP32 with a microphone (as an optional hardware input).
-  * Return all inputs in the same format (audio data + sample rate) so the rest of the system works the same way for every input type.
-* **Recommended Technologies:**
-  * `soundfile` / `scipy.io.wavfile` (for `.wav` and audio files)
-  * `sounddevice` (for laptop microphone recording)
-  * `pyserial` or `socket` (for ESP32 USB Serial or Wi-Fi audio streaming) + ESP32 I2S microphone (e.g., INMP441)
+  * Load local input audio files and ensure full compatibility with both `.wav` and `.mp3` formats.
+  * Support both **software-only** inputs (local files, laptop microphone) and **software + hardware** inputs (ESP32 microphone).
+  * Return all inputs in the same unified format (`audio_data`, `sample_rate`) so the rest of the pipeline works identically for every input type.
 
 ---
 
-### 3.2. Preprocessing
+### 3.2. Preprocessing — *Menna (`src/inputs.py`)*
 * **What needs to be done:**
   * Convert stereo audio (2 channels) into mono (1 channel).
-  * Convert audio numbers into floating-point format and normalize values between `-1.0` and `1.0` to prevent sound clipping.
-  * Make sure the sample rate matches what the filters expect (resample if needed).
-* **Recommended Technologies:**
-  * `numpy` (array conversion, mono averaging, normalization)
-  * `scipy.signal` (resampling if needed)
+  * Convert audio samples into `float32` format and normalize values to `[-1.0, 1.0]` to prevent clipping.
+  * Match/resample the sample rate if needed so it fits the filter configuration.
 
 ---
 
-### 3.3. Add Noise
+### 3.3. Add Noise — *Menna (`src/inputs.py`)*
 * **What needs to be done:**
-  * When testing with a clean `.wav` file, add random synthetic noise so we can test how well the filters clean it.
-* **Recommended Technologies:**
-  * `numpy` (random noise generation)
+  * Add **Gaussian noise** to clean input audio for testing and evaluating filter performance.
 
 ---
 
-### 3.4. IIR Filter
-- **What needs to be done:**
-    - Build a reusable **IIR band-pass filter** that keeps the speech frequency band and removes both low-frequency rumble/hum and high-frequency noise.
-    - Allow changing the low/high cutoff frequencies and filter order from the config settings.
-    - Check that both cutoff frequencies are valid for the input's sample rate.
-    - Return both the filtered audio **and** the filter coefficients `(b, a)` for plotting.
-- **Recommended Technologies:**
-    - `scipy.signal` (Butterworth band-pass design and filtering)
-
----
-
-### 3.5. FIR Filter
+### 3.4. Band-Pass Filter - IIR — *Yara (`src/filters.py`)*
 * **What needs to be done:**
-    - Build a reusable **FIR band-pass filter** that keeps the speech frequency band and removes both low-frequency rumble/hum and high-frequency noise.
-    - Allow changing the low/high cutoff frequencies and number of taps from the config settings.
-    - Account for the filter's small time shift (delay) when comparing results.
-    - Return both the filtered audio **and** the filter coefficients `(b, a)` for plotting.
-- **Recommended Technologies:**
-    - `scipy.signal` (FIR window band-pass design and filtering)
+  * Implement a reusable **IIR Band-Pass filter** (Butterworth) using cutoff frequencies and order from `config.py`, validating cutoffs against the sample rate.
+  * Extract poles & zeros from the filter coefficients `(b, a)`.
+  * Plot and save IIR filter graphs into `outputs/graphs/`:
+    * **Pole-Zero Plot** (on the unit circle)
+    * **Frequency & Phase Response** (`scipy.signal.freqz`)
 
 ---
 
-### 3.6. Plotting / SNR Calculation / Output Audio
+### 3.5. Band-Pass Filter - FIR — *Yara (`src/filters.py`)*
 * **What needs to be done:**
-    - **SNR Calculation:** Measure and compare the Signal-to-Noise Ratio (SNR) of both the IIR and FIR outputs.
-    - **Audio Plotting:** Create and save comparison graphs (time-domain waveforms, frequency spectrum, and spectrograms) as image files without blocking the program.
-    - **Filter Plotting:** Use the IIR and FIR filter coefficients to plot and save the **Frequency & Phase Response** and **Pole-Zero Plot** (on the unit circle).
-    - **Output Audio:** Save the noisy input audio, IIR output audio, and FIR output audio as `.wav` files.
-    - **Audio Playback:** Play the input audio and the filtered output audios so the user can hear the difference.
-    - **Folder & Naming Rule:** Save all generated audio files and graphs inside a dedicated output folder. Every generated folder and file name must include the **date and time** (for example: `outputs/2026-12-03_23-22-00/`), so multiple runs never overwrite or clash with each other.
-- **Recommended Technologies:**
-    - `numpy` (SNR calculation, FFT, and polynomial roots)
-    - `scipy.signal` (frequency/phase response and pole-zero extraction)
-    - `matplotlib` (saving all audio and filter `.png` images)
-    - `soundfile` (saving `.wav` files)
-    - `sounddevice` (playing input and output audio)
-    - Python `datetime` & `os` / `pathlib` (creating date-and-time folders and filenames)
+  * Implement a reusable **FIR Band-Pass filter** using cutoff frequencies and number of taps from `config.py`, accounting for group delay when comparing results.
+  * Extract poles & zeros from the filter coefficients `(b, a)`.
+  * Plot and save FIR filter graphs into `outputs/graphs/`:
+    * **Pole-Zero Plot** (on the unit circle)
+    * **Frequency & Phase Response** (`scipy.signal.freqz`)
 
 ---
 
-### 3.7. Generate Final PDF Report
-- **What needs to be done:**
-    - Automatically create a clean PDF report at the end of each run, saved inside the same date-and-time output folder.
-    - Include the run settings (input type, sample rate, low/high cutoff frequencies), an IIR vs. FIR comparison table (SNR and filter settings), and all saved audio and filter plot images (**waveforms, FFT, spectrograms, frequency/phase response, and pole-zero plots**).
-- **Recommended Technologies:**
-    - `fpdf2` (recommended for clean text, tables, and images) or `matplotlib` PDF backend
+### 3.6. Plotting / SNR Calculation / Output Audio — *Abdelrahman & Abdullah*
+* **What needs to be done:**
+  * **Metrics (*Abdelrahman*):** Compute **SNR (dB)** and **MSE** for both IIR and FIR outputs.
+  * **Signal Analysis Plots (*Abdelrahman*):** Plot and save non-blocking `.png` graphs into `outputs/graphs/`:
+    * **Time-Domain Waveforms** (original, noisy, IIR, FIR)
+    * **FFT Spectrum**
+    * **DTFT Comparison**
+    * **Spectrograms**
+    * **Convolution Plot**
+  * **Output Audio & Folders (*Abdullah*, `src/output.py`):**
+    * Create a dedicated date-and-time output folder (`outputs/YYYY-MM-DD_HH-MM-SS/audio/` and `graphs/`) so multiple runs never overwrite each other.
+    * Save `input_noisy`, `iir_filtered`, and `fir_filtered` as `.wav` files with date-and-time names.
+    * Play back the input and filtered output audio sequentially so the user can hear the difference.
 
 ---
-## 4. Team Organization
-- **Task 1 — Inputs + Preprocessing**
 
-    - Load `.wav`/audio files, record from laptop mic, and (if time allows) receive audio from ESP32.
-    - Convert stereo to mono, normalize to `float32` (`[-1.0, 1.0]`), and match sample rates.
-- **Task 2 — Noise + IIR & FIR Filters + SNR**
-    
-    - Add optional synthetic noise (for clean `.wav` tests).
-    - Build the **IIR Band-Pass** and **FIR Band-Pass** filters and return `(filtered_audio, b, a)`.
-    - Compute **SNR** (accounting for FIR delay) and extract the filter response / poles & zeros so Person 3 can plot them easily.
-- **Task 3 — Plotting (Audio + Filter Graphs)**
-    
-    - Plot and save the **audio graphs**: waveforms, FFT spectrum, and spectrograms.
-    - Plot and save the **filter graphs**: Frequency & Phase Response and Pole-Zero Plot.
-    - Save all `.png` images cleanly without blocking the script.
-- **Task 4 — Output Audio, Playback, Config & Final PDF Report**
-    
-    - Manage `config.py` settings, `main.py` flow, and create the **date-and-time output folder** (`outputs/YYYY-MM-DD_HH-MM-SS/`).
-    - Save the input, IIR, and FIR `.wav` files, and **play back** the input and output audio.
-    - Generate the final **`report.pdf`** combining the settings, SNR table, and all saved `.png` graphs.
+### 3.7. Generate Final PDF Report — *Abdullah (`src/output.py`)*
+* **What needs to be done:**
+  * Automatically generate **`report_<timestamp>.pdf`** at the end of each run inside the same date-and-time output folder.
+  * Include run settings from `config.py` (input type, sample rate, cutoff frequencies, order/taps), an **IIR vs. FIR comparison table** (SNR and MSE), and all saved `.png` images from **Yara** (Pole-Zero, Frequency & Phase Response) and **Abdelrahman** (Waveforms, FFT, DTFT, Spectrograms, Convolution).

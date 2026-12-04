@@ -1,4 +1,5 @@
 #####################################################################################################
+# Menna
 # Purpose: Handles audio input acquisition (loading `.wav`/audio files, recording from a laptop microphone,
 # or streaming from an ESP32) and preprocessing (stereo-to-mono conversion, float32 normalization to [-1.0, 1.0],
 # and sample-rate matching/resampling).

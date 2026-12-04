@@ -1,7 +1,7 @@
 #####################################################################################################
-# Purpose: Generates and saves non-blocking `.png` comparison plots for audio signals
-# (time-domain waveforms, FFT frequency spectrum, spectrograms) and filter analysis
-# (frequency/phase response and pole-zero plots on the unit circle).
+# Abdelrahman
+# Purpose: Computes SNR and MSE metrics for IIR and FIR outputs (accounting for FIR delay), and generates
+# non-blocking `.png` signal analysis plots (waveforms, FFT spectrum, DTFT comparison, spectrograms, and convolution).
 #
 # Notes:
 # - no class required.
