@@ -6,8 +6,9 @@
    - Do **not** hardcode settings in `main.py`, `src/*.py`, or any other file.
 2. **Keep Generated Files Out of Git:**
    - Do not commit generated `outputs/`, `__pycache__/`, virtual environments, or temporary audio files. Make sure [`.gitignore`](./.gitignore) is respected.
-4. **Non-Overwriting Outputs:**
+3. **Non-Overwriting Outputs:**
    - Every run must save its `.wav` files, `.png` plots, and `report.pdf` inside a unique timestamped folder (`outputs/YYYY-MM-DD_HH-MM-SS/`).
+4. - [`config.py`](./config.py) and [`main.py`](./main.py) are the only two code files multiple teammates may edit, so always pull the latest changes from `main` before opening a PR to avoid merge conflicts.
 
 ---
 

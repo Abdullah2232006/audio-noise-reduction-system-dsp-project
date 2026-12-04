@@ -16,7 +16,7 @@ A Python-based Digital Signal Processing (DSP) system that removes noise from au
 ## Project Tree
 
 ```text
-audio-noise-reduction-system/
+audio-noise-reduction-system-dsp-project/
 ├── .gitignore
 ├── CONTRIBUTION.md
 ├── README.md
