@@ -1,3 +1,4 @@
+#####################################################################################################
 # Purpose: Handles audio input acquisition (loading `.wav`/audio files, recording from a laptop microphone,
 # or streaming from an ESP32) and preprocessing (stereo-to-mono conversion, float32 normalization to [-1.0, 1.0],
 # and sample-rate matching/resampling).
@@ -9,3 +10,4 @@
 #   - Other variables are in their own modules
 # - Keep `requirements.txt` updated: add any third-party Python dependencies you use here to `requirements.txt`
 #   (ignoring this will break the whole project for other teammates with `ModuleNotFoundError`).
+#####################################################################################################

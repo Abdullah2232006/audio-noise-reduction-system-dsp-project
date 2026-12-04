@@ -1,3 +1,4 @@
+#####################################################################################################
 # Purpose: Implements noise addition (for clean `.wav` testing), reusable IIR (Butterworth)
 # and FIR band-pass filters, and Signal-to-Noise Ratio (SNR) / filter response calculations (accounting for FIR delay).
 #
@@ -8,3 +9,4 @@
 #   - Other variables are in their own modules
 # - Keep `requirements.txt` updated: add any third-party Python dependencies you use here to `requirements.txt`
 #   (ignoring this will break the whole project for other teammates with `ModuleNotFoundError`).
+#####################################################################################################

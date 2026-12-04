@@ -18,15 +18,12 @@ A Python-based Digital Signal Processing (DSP) system that removes noise from au
 ## Setup & Run
 
 1. **Create a virtual environment (`.venv`):**
+   > `.venv/` is in `.gitignore` (not stored in Git), so every teammate must run this **once** locally **after cloning**, otherwise `Activate.ps1` will not be found.
    ```bash
    python -m venv .venv
    ```
 
 2. **Activate the virtual environment:**
-   - **Windows (PowerShell):**
-     ```powershell
-     .\.venv\Scripts\Activate.ps1
-     ```
    - **Windows (CMD):**
      ```cmd
      .venv\Scripts\activate.bat

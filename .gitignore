@@ -3,3 +3,4 @@
 # like `.venv/`, generated `outputs/`, temporary audio files, and IDE/OS metadata).
 
 .venv/
+__pycache__/
