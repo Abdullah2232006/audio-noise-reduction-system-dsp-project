@@ -5,7 +5,9 @@
 > 1. Read [`README.md`](./README.md)
 > 2. Read [`CONTRIBUTION.md`](./CONTRIBUTION.md)
 > 3. Read your part from [`docs/project_specifications.md`](./docs/project_specifications.md)
-> 4. Start contributing
+> 4. Use Git workflow in [`CONTRIBUTION.md`](./CONTRIBUTION.md) to clone project
+> 5. Use SetUp & Run instructions in [`README.md`](./README.md) to run the project
+> 6. Use Git workflow in [`CONTRIBUTION.md`](./CONTRIBUTION.md) to make changes and open a Pull Request (PR).
 
 ---
 
