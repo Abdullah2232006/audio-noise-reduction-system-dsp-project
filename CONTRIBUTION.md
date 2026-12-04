@@ -4,11 +4,11 @@
 
 1. Put all configuration and settings variables (sample rate, cutoff frequencies, filter order/taps, input source, file paths, etc.) in [`config.py`](./config.py) **only**.
    - Do **not** hardcode settings in `main.py`, `src/*.py`, or any other file.
+   - Not all variables, only configuration/settings variables eg: sample_rate, cutoff_freq_low, cutoff_freq_high
+   - Other variables are in their own modules
 2. **Keep Generated Files Out of Git:**
    - Do not commit generated `outputs/`, `__pycache__/`, virtual environments, or temporary audio files. Make sure [`.gitignore`](./.gitignore) is respected.
-3. **Non-Overwriting Outputs:**
-   - Every run must save its `.wav` files, `.png` plots, and `report.pdf` inside a unique timestamped folder (`outputs/YYYY-MM-DD_HH-MM-SS/`).
-4. - [`config.py`](./config.py) and [`main.py`](./main.py) are the only two code files multiple teammates may edit, so always pull the latest changes from `main` before opening a PR to avoid merge conflicts.
+3. - [`config.py`](./config.py) and [`main.py`](./main.py) are the only two code files multiple teammates may edit, so always pull the latest changes from `main` before opening a PR to avoid merge conflicts.
 
 ---
 
@@ -64,6 +64,7 @@ Never commit or push directly to `main`. Always work on a separate branch and op
 - **Branch prefixes:** `feat/` (new feature), `fix/` (bug fix), `docs/` (documentation), `refactor/` (code cleanup).
 - **Keep commits focused:** One logical change per commit makes reviewing and debugging much easier.
 - **If `main` has new updates while you work:**
+
   ```bash
   git checkout main
   git pull origin main
