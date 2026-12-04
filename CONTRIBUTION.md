@@ -3,12 +3,18 @@
 ## Core Rules
 
 1. Put all configuration and settings variables (sample rate, cutoff frequencies, filter order/taps, input source, file paths, etc.) in [`config.py`](./config.py) **only**.
-   - Do **not** hardcode settings in `main.py`, `src/*.py`, or any other file.
+   - Do **not** hardcode settings/configuration variables in `main.py`, `src/*.py`, or any other file.
    - Not all variables, only configuration/settings variables eg: sample_rate, cutoff_freq_low, cutoff_freq_high
    - Other variables are in their own modules
 2. **Keep Generated Files Out of Git:**
    - Do not commit generated `outputs/`, `__pycache__/`, virtual environments, or temporary audio files. Make sure [`.gitignore`](./.gitignore) is respected.
 3. - [`config.py`](./config.py) and [`main.py`](./main.py) are the only two code files multiple teammates may edit, so always pull the latest changes from `main` before opening a PR to avoid merge conflicts.
+4. **Write Helpful Comments for Your Teammates:**
+   - Add clear comments explaining your code, any basic DSP or Python concepts teammates might need to understand it, and links to useful resources or documentation they may benefit from.
+5. **Keep `requirements.txt` Updated:**
+   - Add any third-party Python dependencies you use in your code to [`requirements.txt`](./requirements.txt) so every teammate can install them with `pip install -r requirements.txt`.
+   - **Warning:** Ignoring this will break the whole project for other teammates (causing `ModuleNotFoundError` when they run the code).
+   
 
 ---
 

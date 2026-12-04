@@ -9,3 +9,5 @@
 # - Read output directory and playback settings from `config.py`.
 #   - Not all variables, only configuration/settings variables eg: sample_rate, cutoff_freq_low, cutoff_freq_high
 #   - Other variables are in their own modules
+# - Keep `requirements.txt` updated: add any third-party Python dependencies you use here to `requirements.txt`
+#   (ignoring this will break the whole project for other teammates with `ModuleNotFoundError`).

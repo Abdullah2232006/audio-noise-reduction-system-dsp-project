@@ -1,0 +1,5 @@
+# Purpose: Lists all third-party Python libraries (dependencies) required to run this project.
+#
+# - To install everything listed here, activate your virtual environment and run:
+#     pip install -r requirements.txt
+# - Rule: Whenever you import a new external library in your code, add its package name here (one per line).

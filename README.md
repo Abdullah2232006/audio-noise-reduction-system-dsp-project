@@ -1,15 +1,50 @@
 # Audio Noise Reduction System
 
 > [!IMPORTANT]
-> **Project Rules**
-> - Always read [`CONTRIBUTION.md`](./CONTRIBUTION.md) before contributing to the project.
-> - Put configuration/settings variables in `config.py` **only**, not in any other file.
+> **Getting Started**
+> 1. Read [`README.md`](./README.md)
+> 2. Read [`CONTRIBUTION.md`](./CONTRIBUTION.md)
+> 3. Read your part from [`docs/project_specifications.md`](./docs/project_specifications.md)
+> 4. Start contributing
 
 ---
 
 ## Overview
 
 A Python-based Digital Signal Processing (DSP) system that removes noise from audio signals using **IIR** and **FIR** band-pass filters, compares their performance via SNR and visual plots, plays back the audio, and generates a final PDF report.
+
+---
+
+## Setup & Run
+
+1. **Create a virtual environment (`.venv`):**
+   ```bash
+   python -m venv .venv
+   ```
+
+2. **Activate the virtual environment:**
+   - **Windows (PowerShell):**
+     ```powershell
+     .\.venv\Scripts\Activate.ps1
+     ```
+   - **Windows (CMD):**
+     ```cmd
+     .venv\Scripts\activate.bat
+     ```
+   - **macOS / Linux:**
+     ```bash
+     source .venv/bin/activate
+     ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Run the project:**
+   ```bash
+   python main.py
+   ```
 
 ---
 
@@ -22,6 +57,7 @@ audio-noise-reduction-system-dsp-project/
 ├── README.md
 ├── config.py
 ├── main.py
+├── requirements.txt
 ├── docs/
 │   ├── DSP Project Architecture.png
 │   └── project_specifications.md
@@ -45,6 +81,7 @@ audio-noise-reduction-system-dsp-project/
 - **`CONTRIBUTION.md`** — Contains the contribution guidelines, workflow rules, and standards to follow before making changes to the project.
 - **`README.md`** — Project overview, mandatory rules, directory tree, and explanations of each file.
 - **`.gitignore`** — Lists untracked files and folders (e.g., cache files, virtual environments, temporary/generated artifacts) that Git should ignore.
+- **`requirements.txt`** — Lists all third-party Python libraries (dependencies) required to run the project, installed via `pip install -r requirements.txt`.
 
 ### `docs/`
 - **`docs/DSP Project Architecture.png`** — Visual architecture diagram illustrating the step-by-step DSP pipeline.
