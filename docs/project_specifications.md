@@ -13,7 +13,7 @@ The system runs from a simple configuration file (no GUI and no CLI commands). A
 ![[Architecture Diagram](./DSP%20Project%20Architecture.png)]
 
 The system works in a step-by-step pipeline:
-1. **Input & Preparation:** The audio is loaded or recorded, converted into a standard format, and (optionally) mixed with test noise.
+1. **Input & Preparation:** The audio is loaded or recorded, converted into a standard format, and mixed with test noise.
 2. **Parallel Filtering:** The noisy audio is sent to two filters at the same time—**IIR** and **FIR**—so we can compare them fairly.
 3. **Evaluation & Output:** Both filtered outputs are compared against the input to calculate SNR, generate graphs, save audio files, and play the sound.
 4. **Final Report:** All graphs and comparison results are combined into one PDF report.
@@ -49,7 +49,6 @@ The system works in a step-by-step pipeline:
 ### 3.3. Add Noise
 * **What needs to be done:**
   * When testing with a clean `.wav` file, add random synthetic noise so we can test how well the filters clean it.
-  * Allow turning this step **off** when using a laptop mic or ESP32 mic, because live recordings already have real room noise.
 * **Recommended Technologies:**
   * `numpy` (random noise generation)
 
@@ -57,7 +56,7 @@ The system works in a step-by-step pipeline:
 
 ### 3.4. IIR Filter
 - **What needs to be done:**
-    - Build a reusable **IIR band-pass filter** (Butterworth) that keeps the speech frequency band and removes both low-frequency rumble/hum and high-frequency noise.
+    - Build a reusable **IIR band-pass filter** that keeps the speech frequency band and removes both low-frequency rumble/hum and high-frequency noise.
     - Allow changing the low/high cutoff frequencies and filter order from the config settings.
     - Check that both cutoff frequencies are valid for the input's sample rate.
     - Return both the filtered audio **and** the filter coefficients `(b, a)` for plotting.

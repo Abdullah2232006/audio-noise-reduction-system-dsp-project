@@ -1,0 +1,3 @@
+# Purpose: Specifies untracked files and directories that Git should ignore and never commit
+# to the repository (for example: Python cache folders like `__pycache__/`, virtual environments
+# like `.venv/`, generated `outputs/`, temporary audio files, and IDE/OS metadata).
