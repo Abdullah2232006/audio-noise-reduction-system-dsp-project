@@ -24,6 +24,19 @@ Never commit or push directly to `main`. Always work on a separate branch and op
 
 ### Step-by-Step Guide
 
+0. **First-Time Setup (One-Time Only)**
+   Only do this the very first time you set up the project on your PC:
+   - **Clone the repository:**
+     ```bash
+     git clone https://github.com/Abdullah2232006/audio-noise-reduction-system-dsp-project.git
+     cd audio-noise-reduction-system-dsp-project
+     ```
+   - **Set your Git identity** (if you have never used Git on this computer before):
+     ```bash
+     git config --global user.name "Your Name"
+     git config --global user.email "your-github-email@example.com"
+     ```
+
 1. **Sync with `main` (Pull latest changes)**
    ```bash
    git checkout main
@@ -69,7 +82,7 @@ Never commit or push directly to `main`. Always work on a separate branch and op
 ### Branch & Commit Quick Tips
 - **Branch prefixes:** `feat/` (new feature), `fix/` (bug fix), `docs/` (documentation), `refactor/` (code cleanup).
 - **Keep commits focused:** One logical change per commit makes reviewing and debugging much easier.
-- **If `main` has new updates while you work:**
+- **If `main` branch has new updates while you work:**
 
   ```bash
   git checkout main
