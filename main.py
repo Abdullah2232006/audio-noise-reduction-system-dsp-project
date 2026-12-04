@@ -11,7 +11,7 @@
 
 # Project configuration and internal modules
 import config
-from src import filters, inputs, output, plotting
+from src import analysis, filters, inputs, output
 
 # Third-party dependencies (listed in requirements.txt).
 import numpy as np
