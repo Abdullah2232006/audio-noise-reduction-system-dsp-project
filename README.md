@@ -126,6 +126,9 @@ Never commit or push directly to `main`. Always work on a separate branch and op
 5. **Keep `requirements.txt` Updated:**
    - Add any third-party Python dependencies you use in your code to [`requirements.txt`](./requirements.txt) so every teammate can install them with `pip install -r requirements.txt`.
    - **Warning:** Ignoring this will break the whole project for other teammates (causing `ModuleNotFoundError` when they run the code).
+6. **Share Your Study Notes (`notes/`):**
+   - Please consider adding any helpful study notes you take while working on the project to the [`notes/`](./notes/) directory, split into files by topic (e.g., `python_notes.md`, `DSP_notes.md`, `general_notes.md`).
+   - Feel free to upload images of handwritten notes, PDFs, diagrams, or anything else that might help your teammates—thank you for sharing!
 
 ---
 
@@ -144,6 +147,10 @@ audio-noise-reduction-system-dsp-project/
 │   ├── DSP Project Architecture.png  # Visual diagram of the DSP pipeline
 │   └── project_specifications.md     # Detailed specs, libraries, and team tasks
 ├── input_audio/                      # Local input audio files (.wav, .mp3) for testing
+├── notes/                            # Shared team study notes (by topic), images, and PDFs
+│   ├── DSP_notes.md                  # Digital Signal Processing concepts and study notes
+│   ├── general_notes.md              # General project, Git, and workflow notes
+│   └── python_notes.md               # Python programming concepts and examples
 ├── outputs/                          # Generated audio, plots (.png), and report.pdf
 └── src/                              # Core DSP source modules
     ├── __init__.py                   # Marks src/ as an importable Python package
@@ -173,6 +180,12 @@ Explanation of all files and directories in the project
 
 ### `input_audio/`
 - **`input_audio/`** — Directory for storing local input audio files (such as `.wav`, `.mp3`) used for testing and processing.
+
+### `notes/`
+- **`notes/`** — Shared directory for team study notes organized by topic, plus any helpful images of handwritten notes, PDFs, or reference materials.
+  - **`notes/DSP_notes.md`** — Study notes and explanations for Digital Signal Processing concepts used in the project.
+  - **`notes/general_notes.md`** — General notes on project setup, Git workflow, tools, and miscellaneous tips.
+  - **`notes/python_notes.md`** — Python concepts, syntax notes, and code examples relevant to the project.
 
 ### `outputs/`
 - **`outputs/`** — Directory that stores generated `.wav`, `.mp3`, or other audio files, `.png` plots, and `report.pdf`.

@@ -6,3 +6,5 @@
 __pycache__/
 outputs/
 input_audio/
+test.py
+tasks.md
