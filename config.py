@@ -17,3 +17,9 @@ NOISE_SEED = None              # int for reproducible noise, None for random
 MIC_DEVICE = None              # sounddevice device id/name, None = default
 ESP32_URL = None               # future use, e.g. "http://192.168.1.50/audio"
 ESP32_SERIAL_PORT = None       # future use, e.g. "COM3"
+
+# --- Band-Pass Filter Settings (Yara) ---
+CUTOFF_FREQ_LOW = 300.0        # lower passband cutoff frequency (Hz)
+CUTOFF_FREQ_HIGH = 3400.0      # upper passband cutoff frequency (Hz)
+IIR_ORDER = 4                  # Butterworth filter order
+FIR_TAPS = 101                 # odd number of taps gives an exact integer group delay: (FIR_TAPS - 1) // 2
