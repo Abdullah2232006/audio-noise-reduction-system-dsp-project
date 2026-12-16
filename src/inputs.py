@@ -101,15 +101,15 @@ def load_audio_file(file_path: str) -> Tuple[np.ndarray, int]:
         `preprocess_audio`.
     """
     if not file_path:
-        raise ValueError("INPUT_FILE_PATH is not set in config.py.")
+        raise ValueError("inputs.py: INPUT_FILE_PATH is not set in config.py.")
 
     path = Path(file_path)
     if not path.is_file():
-        raise FileNotFoundError(f"Audio file not found: {path}")
+        raise FileNotFoundError(f"inputs.py: Audio file not found: {path}")
 
     ext = path.suffix.lower()
     if ext not in (".wav", ".mp3"):
-        raise ValueError(f"Unsupported file type '{ext}'. Use .wav or .mp3.")
+        raise ValueError(f"inputs.py: Unsupported file type '{ext}'. Use .wav or .mp3.")
 
     try:
         # dtype='float32' makes soundfile scale integer PCM (e.g. int16)
@@ -118,7 +118,7 @@ def load_audio_file(file_path: str) -> Tuple[np.ndarray, int]:
     except Exception as exc:
         if ext == ".mp3":
             raise RuntimeError(
-                "Could not read the .mp3 file. MP3 needs soundfile >= 0.12.0 "
+                "inputs.py: Could not read the .mp3 file. MP3 needs soundfile >= 0.12.0 "
                 "(libsndfile >= 1.1). Try: pip install --upgrade soundfile"
             ) from exc
         raise
@@ -147,7 +147,7 @@ def record_from_microphone(
     (audio, sample_rate) with audio shaped (n_samples,), float32.
     """
     if duration_sec <= 0:
-        raise ValueError("RECORD_DURATION_SEC must be > 0.")
+        raise ValueError("inputs.py: RECORD_DURATION_SEC must be > 0.")
 
     n_samples = int(round(duration_sec * sample_rate))
     print(f"[inputs] Recording {duration_sec:.1f}s from microphone ... speak now!")
@@ -197,7 +197,7 @@ def get_esp32_audio(
         [-1, 1] (or just return int16 and let preprocess_audio do it).
     """
     raise NotImplementedError(
-        "ESP32 input is not implemented yet. Implement get_esp32_audio() in "
+        "inputs.py: ESP32 input is not implemented yet. Implement get_esp32_audio() in "
         "src/inputs.py (Wi-Fi/HTTP or Serial) or set INPUT_SOURCE to "
         "'file' or 'microphone' in config.py."
     )
@@ -238,7 +238,7 @@ def preprocess_audio(
     if audio.ndim == 2:
         audio = audio.mean(axis=1)
     elif audio.ndim != 1:
-        raise ValueError(f"Unexpected audio shape {audio.shape}; expected 1D or 2D.")
+        raise ValueError(f"inputs.py: Unexpected audio shape {audio.shape}; expected 1D or 2D.")
 
     # --- 3) Resample --------------------------------------------------------
     # resample_poly(x, up, down) changes the rate by the ratio up/down.
@@ -325,7 +325,7 @@ def acquire_and_prepare_audio() -> Tuple[np.ndarray, np.ndarray, int]:
         )
     else:
         raise ValueError(
-            f"Unknown INPUT_SOURCE '{source}'. Use 'file', 'microphone' or 'esp32'."
+            f"inputs.py: Unknown INPUT_SOURCE '{source}'. Use 'file', 'microphone' or 'esp32'."
         )
 
     # --- Preprocess ---------------------------------------------------------

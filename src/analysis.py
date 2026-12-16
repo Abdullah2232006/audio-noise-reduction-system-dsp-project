@@ -24,11 +24,11 @@ def _audio_1d(audio: np.ndarray, name: str = "audio") -> np.ndarray:
     """Validate audio as a nonempty, finite, mono vector."""
     x = np.asarray(audio, dtype=np.float64)
     if x.ndim != 1:
-        raise ValueError(f"{name} must be a 1D mono array; got shape {x.shape}.")
+        raise ValueError(f"analysis.py: {name} must be a 1D mono array; got shape {x.shape}.")
     if x.size == 0:
-        raise ValueError(f"{name} must not be empty.")
+        raise ValueError(f"analysis.py: {name} must not be empty.")
     if not np.all(np.isfinite(x)):
-        raise ValueError(f"{name} contains NaN or infinite samples.")
+        raise ValueError(f"analysis.py: {name} contains NaN or infinite samples.")
     return x
 
 
@@ -45,17 +45,17 @@ def align_signals(reference: np.ndarray, estimate: np.ndarray,
     if delay > 0:
         n = min(ref.size, est.size) - delay
         if n <= 0:
-            raise ValueError("Delay leaves no overlapping samples.")
+            raise ValueError("analysis.py: Delay leaves no overlapping samples.")
         return ref[:n], est[delay:delay + n]
     if delay < 0:
         advance = -delay
         n = min(ref.size, est.size) - advance
         if n <= 0:
-            raise ValueError("Delay leaves no overlapping samples.")
+            raise ValueError("analysis.py: Delay leaves no overlapping samples.")
         return ref[advance:advance + n], est[:n]
     n = min(ref.size, est.size)
     if n <= 0:
-        raise ValueError("Signals have no overlapping samples.")
+        raise ValueError("analysis.py: Signals have no overlapping samples.")
     return ref[:n], est[:n]
 
 
@@ -105,7 +105,7 @@ def _align_all(clean: np.ndarray, noisy: np.ndarray, iir: np.ndarray,
     delay = 0 if fir_delay_compensated else max(0, int(fir_delay))
     n = min(clean.size, noisy.size, iir.size, fir.size) - delay
     if n <= 0:
-        raise ValueError("Signals have no overlap after compensating FIR delay.")
+        raise ValueError("analysis.py: Signals have no overlap after compensating FIR delay.")
     return {
         "clean": clean[:n], "noisy": noisy[:n], "iir": iir[:n],
         "fir": fir[delay:delay + n],
@@ -218,10 +218,10 @@ def analyze_audio(clean_audio: np.ndarray, noisy_audio: np.ndarray,
     """
     fs = int(sample_rate)
     if fs <= 0:
-        raise ValueError("sample_rate must be a positive integer in Hz.")
+        raise ValueError("analysis.py: sample_rate must be a positive integer in Hz.")
     for key in ("iir_audio", "fir_audio"):
         if key not in filter_results:
-            raise KeyError(f"filter_results is missing required key {key!r}.")
+            raise KeyError(f"analysis.py: filter_results is missing required key {key!r}.")
     clean = _audio_1d(clean_audio, "clean_audio")
     noisy = _audio_1d(noisy_audio, "noisy_audio")
     iir = _audio_1d(filter_results["iir_audio"], "iir_audio")

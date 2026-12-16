@@ -58,19 +58,19 @@ def validate_bandpass_params(
     """Validate band-pass cutoff frequencies against Nyquist (sample_rate / 2)."""
     fs = int(sample_rate)
     if fs <= 0:
-        raise ValueError(f"sample_rate must be positive, got {sample_rate}.")
+        raise ValueError(f"filters.py: sample_rate must be positive, got {sample_rate}.")
 
     nyquist = fs / 2.0
     low = float(low_hz)
     high = float(high_hz)
 
     if low <= 0.0 or high <= 0.0:
-        raise ValueError(f"Cutoff frequencies must be > 0 Hz, got low={low}, high={high}.")
+        raise ValueError(f"filters.py: Cutoff frequencies must be > 0 Hz, got low={low}, high={high}.")
     if low >= high:
-        raise ValueError(f"Low cutoff ({low} Hz) must be less than high cutoff ({high} Hz).")
+        raise ValueError(f"filters.py: Low cutoff ({low} Hz) must be less than high cutoff ({high} Hz).")
     if high >= nyquist:
         raise ValueError(
-            f"High cutoff ({high} Hz) must be below Nyquist frequency ({nyquist} Hz) "
+            f"filters.py: High cutoff ({high} Hz) must be below Nyquist frequency ({nyquist} Hz) "
             f"for sample_rate={fs} Hz."
         )
 
@@ -81,7 +81,7 @@ def _check_audio_1d(audio: np.ndarray) -> np.ndarray:
     """Return audio as a 1D float32 array or raise a clear error."""
     x = np.asarray(audio, dtype=np.float32)
     if x.ndim != 1:
-        raise ValueError(f"Expected 1D (mono) audio array, got shape {x.shape}.")
+        raise ValueError(f"filters.py: Expected 1D (mono) audio array, got shape {x.shape}.")
     return x
 
 
@@ -98,7 +98,7 @@ def design_iir_bandpass(
     n_order = int(_cfg("IIR_ORDER") if order is None else order)
 
     if n_order < 1:
-        raise ValueError(f"IIR filter order must be >= 1, got {n_order}.")
+        raise ValueError(f"filters.py: IIR filter order must be >= 1, got {n_order}.")
 
     low, high, fs = validate_bandpass_params(low_raw, high_raw, int(fs_raw))
     b, a = butter(n_order, [low, high], btype="bandpass", fs=fs, output="ba")
@@ -118,7 +118,7 @@ def _design_iir_sos(
     n_order = int(_cfg("IIR_ORDER") if order is None else order)
 
     if n_order < 1:
-        raise ValueError(f"IIR filter order must be >= 1, got {n_order}.")
+        raise ValueError(f"filters.py: IIR filter order must be >= 1, got {n_order}.")
 
     low, high, fs = validate_bandpass_params(low_raw, high_raw, int(fs_raw))
     return butter(n_order, [low, high], btype="bandpass", fs=fs, output="sos")
@@ -159,7 +159,7 @@ def design_fir_bandpass(
     taps = int(_cfg("FIR_TAPS") if numtaps is None else numtaps)
 
     if taps < 3:
-        raise ValueError(f"FIR tap count must be >= 3, got {taps}.")
+        raise ValueError(f"filters.py: FIR tap count must be >= 3, got {taps}.")
     if taps % 2 == 0:
         # An even-length band-pass has a forced zero at Nyquist (Type II) and a
         # half-sample delay; use an odd length so the delay is an integer.
