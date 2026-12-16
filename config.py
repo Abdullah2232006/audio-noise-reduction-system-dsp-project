@@ -23,3 +23,4 @@ CUTOFF_FREQ_LOW = 300.0        # lower passband cutoff frequency (Hz)
 CUTOFF_FREQ_HIGH = 3400.0      # upper passband cutoff frequency (Hz)
 IIR_ORDER = 4                  # Butterworth filter order
 FIR_TAPS = 101                 # odd number of taps gives an exact integer group delay: (FIR_TAPS - 1) // 2
+COMPENSATE_FIR_DELAY = False   # shift FIR output left by group delay in filters.py (and tell analysis.py)

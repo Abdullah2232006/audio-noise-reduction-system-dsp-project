@@ -19,6 +19,20 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.signal import fftconvolve, spectrogram
 
+try:
+    import config
+except ImportError:
+    config = None
+
+_FALLBACKS = {
+    "COMPENSATE_FIR_DELAY": False,
+}
+
+
+def _cfg(name: str):
+    """Read a setting from config.py, falling back to a default if missing."""
+    return getattr(config, name, _FALLBACKS[name])
+
 
 def _audio_1d(audio: np.ndarray, name: str = "audio") -> np.ndarray:
     """Validate audio as a nonempty, finite, mono vector."""
@@ -32,6 +46,7 @@ def _audio_1d(audio: np.ndarray, name: str = "audio") -> np.ndarray:
     return x
 
 
+# align clean and noisy signals so metrices (snr, mse) can be calculates
 def align_signals(reference: np.ndarray, estimate: np.ndarray,
                   delay_samples: int = 0) -> Tuple[np.ndarray, np.ndarray]:
     """Align signals and trim to equal overlapping lengths.
@@ -66,7 +81,10 @@ def calculate_metrics(reference: np.ndarray, estimate: np.ndarray,
     SNR = 10*log10(sum(reference**2) / sum((reference-estimate)**2)).
     The reference should be the clean audio. For silence or exact equality,
     SNR is represented as -inf or +inf, respectively.
+
+    Note: SNR isn't availabe when recording from a microphone, because clean audio isn't known.
     """
+    
     ref, est = align_signals(reference, estimate, delay_samples)
     error = ref - est
     signal_power = float(np.sum(ref * ref))
@@ -95,6 +113,7 @@ def calculate_mse(reference: np.ndarray, estimate: np.ndarray) -> float:
     return calculate_metrics(reference, estimate)["mse"]
 
 
+# align clean, noisy, fir, iit signals so they can be plotted
 def _align_all(clean: np.ndarray, noisy: np.ndarray, iir: np.ndarray,
                fir: np.ndarray, fir_delay: int,
                fir_delay_compensated: bool) -> Dict[str, np.ndarray]:
@@ -183,7 +202,9 @@ def _plot_dtft(signals: Dict[str, np.ndarray], fs: int, path: Path,
 
 def _plot_fir_convolution(noisy: np.ndarray, fir: np.ndarray,
                           fir_coeffs: Optional[Tuple[np.ndarray, np.ndarray]],
-                          fs: int, path: Path) -> bool:
+                          fs: int, path: Path,
+                          fir_delay: int = 0,
+                          fir_delay_compensated: bool = False) -> bool:
     """Plot full-convolution FIR result alongside B's causal FIR output."""
     if fir_coeffs is None:
         return False
@@ -193,12 +214,19 @@ def _plot_fir_convolution(noisy: np.ndarray, fir: np.ndarray,
     x = _audio_1d(noisy, "noisy_audio")
     y = _audio_1d(fir, "fir_audio")
     conv = fftconvolve(x, b, mode="full")
+    shift = int(fir_delay)
+    if fir_delay_compensated and 0 < shift < y.size:
+        conv = conv[shift:]
+        y = y[:-shift]
+        title = "FIR convolution check (delay-compensated)"
+    else:
+        title = "FIR convolution check"
     n = min(x.size, y.size, conv.size, max(1, 2 * fs))
     t = np.arange(n) / fs
     fig, ax = plt.subplots(figsize=(11, 4.5))
     ax.plot(t, conv[:n], label="Input convolved with FIR coefficients", linewidth=1)
     ax.plot(t, y[:n], "--", label="B's FIR output", linewidth=0.9)
-    ax.set(title="FIR convolution check", xlabel="Time (s)", ylabel="Amplitude")
+    ax.set(title=title, xlabel="Time (s)", ylabel="Amplitude")
     ax.grid(True, alpha=0.25); ax.legend(); fig.tight_layout()
     fig.savefig(path, dpi=150); plt.close(fig)
     return True
@@ -207,7 +235,7 @@ def _plot_fir_convolution(noisy: np.ndarray, fir: np.ndarray,
 def analyze_audio(clean_audio: np.ndarray, noisy_audio: np.ndarray,
                   filter_results: Dict[str, object], sample_rate: int,
                   output_dir: str | Path = "outputs/analysis",
-                  fir_delay_compensated: bool = False) -> Dict[str, object]:
+                  fir_delay_compensated: Optional[bool] = None) -> Dict[str, object]:
     """Analyze outputs from A and B, returning metrics and saved PNG paths.
 
     ``filter_results`` is the dictionary returned by B's ``run_filters``.
@@ -227,14 +255,19 @@ def analyze_audio(clean_audio: np.ndarray, noisy_audio: np.ndarray,
     iir = _audio_1d(filter_results["iir_audio"], "iir_audio")
     fir = _audio_1d(filter_results["fir_audio"], "fir_audio")
     delay = int(round(float(filter_results.get("fir_group_delay_samples", 0))))
-    metric_delay = 0 if fir_delay_compensated else delay
+    comp = (
+        bool(_cfg("COMPENSATE_FIR_DELAY"))
+        if fir_delay_compensated is None
+        else bool(fir_delay_compensated)
+    )
+    metric_delay = 0 if comp else delay
 
     metrics = {
         "noisy": calculate_metrics(clean, noisy),
         "iir": calculate_metrics(clean, iir),
         "fir": calculate_metrics(clean, fir, delay_samples=metric_delay),
     }
-    aligned = _align_all(clean, noisy, iir, fir, delay, fir_delay_compensated)
+    aligned = _align_all(clean, noisy, iir, fir, delay, comp)
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     plots: Dict[str, str] = {}
@@ -248,14 +281,15 @@ def analyze_audio(clean_audio: np.ndarray, noisy_audio: np.ndarray,
     _plot_dtft(aligned, fs, out / "dtft_comparison.png")
     plots["dtft"] = str(out / "dtft_comparison.png")
     if _plot_fir_convolution(noisy, fir, filter_results.get("fir_coeffs"),
-                             fs, out / "fir_convolution.png"):
+                             fs, out / "fir_convolution.png",
+                             fir_delay=delay, fir_delay_compensated=comp):
         plots["fir_convolution"] = str(out / "fir_convolution.png")
     return {
         "metrics": metrics,
         "plots": plots,
         "sample_rate": fs,
         "fir_group_delay_samples": delay,
-        "fir_delay_compensated": bool(fir_delay_compensated),
+        "fir_delay_compensated": comp,
     }
 
 

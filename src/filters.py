@@ -42,6 +42,7 @@ _FALLBACKS = {
     "CUTOFF_FREQ_HIGH": 3400.0,
     "IIR_ORDER": 4,
     "FIR_TAPS": 101,
+    "COMPENSATE_FIR_DELAY": False,
 }
 
 
@@ -177,7 +178,7 @@ def apply_fir_bandpass(
     high_hz: Optional[float] = None,
     numtaps: Optional[int] = None,
     sample_rate: Optional[int] = None,
-    compensate_delay: bool = False,
+    compensate_delay: Optional[bool] = None,
 ) -> Tuple[np.ndarray, Tuple[np.ndarray, np.ndarray], float]:
     """
     Apply FIR band-pass filter to 1D audio.
@@ -194,7 +195,8 @@ def apply_fir_bandpass(
     y = lfilter(b, a, x).astype(np.float32)
     group_delay = (len(b) - 1) / 2.0
 
-    if compensate_delay:
+    comp_delay = bool(_cfg("COMPENSATE_FIR_DELAY")) if compensate_delay is None else compensate_delay
+    if comp_delay:
         shift = int(round(group_delay))
         if 0 < shift < y.size:
             aligned = np.zeros_like(y)
@@ -346,7 +348,7 @@ def run_filters(
     noisy_audio: np.ndarray,
     sample_rate: Optional[int] = None,
     output_dir: Path | str = Path("outputs/graphs"),
-    compensate_fir_delay: bool = False,
+    compensate_fir_delay: Optional[bool] = None,
     low_hz: Optional[float] = None,
     high_hz: Optional[float] = None,
     iir_order: Optional[int] = None,
@@ -361,6 +363,7 @@ def run_filters(
     here. Set save_plots=False when processing many files to skip plotting.
     """
     fs = int(_cfg("SAMPLE_RATE") if sample_rate is None else sample_rate)
+    comp_delay = bool(_cfg("COMPENSATE_FIR_DELAY")) if compensate_fir_delay is None else compensate_fir_delay
     out_dir = Path(output_dir)
 
     iir_audio, (b_iir, a_iir) = apply_iir_bandpass(
@@ -372,7 +375,7 @@ def run_filters(
         high_hz=high_hz,
         numtaps=fir_taps,
         sample_rate=fs,
-        compensate_delay=compensate_fir_delay,
+        compensate_delay=comp_delay,
     )
 
     plots: Dict[str, Path] = {}
