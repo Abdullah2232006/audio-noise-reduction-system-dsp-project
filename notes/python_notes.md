@@ -49,6 +49,8 @@ is_a_tuple = (44100,)   # This is a 1-element tuple
 
 ### 3. Tuple Unpacking (Essential for Audio Processing)
 
+- **Returning multiple values (`return a, b`):** Whenever a Python function returns values separated by commas, it automatically packs them into a **tuple** (even without parentheses).
+
 ```python 
 from scipy.io import wavfile
 
@@ -61,3 +63,7 @@ fs, audio_signal = wavfile.read('noisy_speech.wav')
 num_samples, num_channels = audio_signal.shape
 ```
 
+
+# Python Naming Conventions
+
+- **Leading underscore (`_name`):** A Python convention meaning "private / internal helper"—signals that the function or variable (e.g., `_cfg`, `_design_iir_sos`) is only meant to be used inside its own file.
