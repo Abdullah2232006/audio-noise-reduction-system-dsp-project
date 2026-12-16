@@ -29,7 +29,7 @@ from typing import Dict, Optional, Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.signal import butter, firwin, freqz, lfilter, sosfilt, tf2zpk
+from scipy.signal import butter, firwin, freqz, lfilter, sosfilt, tf2zpk, sosfiltfilt
 
 try:
     import config
@@ -143,7 +143,7 @@ def apply_iir_bandpass(
 
     sos = _design_iir_sos(low_hz, high_hz, order, sample_rate)
     b, a = design_iir_bandpass(low_hz=low_hz, high_hz=high_hz, order=order, sample_rate=sample_rate)
-    y = sosfilt(sos, x.astype(np.float64)).astype(np.float32)
+    y = sosfiltfilt(sos, x.astype(np.float64)).astype(np.float32)
     return y, (b, a)
 
 
