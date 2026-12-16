@@ -71,3 +71,31 @@
    - `fir_convolution.png`: Verifies that `lfilter(b, [1], noisy)` matches `fftconvolve(noisy, b)` (showing convolution = FIR filtering).
 
 ---
+
+## `src/output.py` — Output Management, Audio Playback & PDF Report (Abdullah)
+
+[`src/output.py`](../src/output.py) is the final output stage of the pipeline. It creates isolated timestamped run directories, exports clean, noisy, and filtered audio as `.wav` files, plays back the audio sequentially for listening comparison, and compiles a 7-page A4 PDF report (`report_<timestamp>.pdf`) combining run settings, signal/filter statistics, SNR & MSE metrics, and all 9 generated plots.
+
+### Block Diagram
+
+![src/output.py Block Diagram](../media/output_block_diagram.png)
+
+### Module Structure & Stages
+
+1. **Config & Safety Helpers (`_cfg`, `_latin1_safe`, `_audio_1d`, `_format_metric`):**
+   - `_cfg(name)`: Reads `OUTPUT_BASE_DIR`, `PLAY_AUDIO`, `GENERATE_REPORT`, and pipeline parameters from `config.py`.
+   - `_latin1_safe(text)` & `_format_metric(...)`: Ensures text is Latin-1 compatible for built-in PDF fonts and formats `inf`/`-inf`/`nan` metrics cleanly.
+   - `_audio_1d(audio)`: Validates 1D `float32` audio and clips values to `[-1.0, 1.0]` before WAV export or playback.
+2. **Timestamped Run Directories (`create_run_directories`):**
+   - Creates `outputs/YYYY-MM-DD_HH-MM-SS/audio/` and `outputs/YYYY-MM-DD_HH-MM-SS/graphs/` so consecutive runs never overwrite previous results.
+3. **WAV Audio Export (`save_audio_files`):**
+   - Uses `soundfile.write()` to save `input_clean_<ts>.wav`, `input_noisy_<ts>.wav`, `iir_filtered_<ts>.wav`, and `fir_filtered_<ts>.wav` inside `audio/`.
+4. **Sequential Audio Playback (`play_audio_comparison`):**
+   - When `PLAY_AUDIO` is enabled, plays **Noisy Input -> IIR Filtered -> FIR Filtered** sequentially via `sounddevice.play()` and `sd.wait()`, with exception handling if no audio output device is available.
+5. **PDF Report Generation (`generate_pdf_report`, `_ReportPDF`, `_compute_signal_stats`, `_draw_table`, `_add_plot_block`, `_build_conclusion`):**
+   - Uses `fpdf2` (`_ReportPDF(FPDF)`) to build `report_<timestamp>.pdf` inside the run folder:
+     - **Pages 1–2 (Values & Metrics):** Pipeline overview, Input & Filter Configuration table, Signal Statistics (samples, duration, peak amplitude, RMS), Filter Parameters (IIR order/poles/zeros, FIR taps/group delay), IIR vs. FIR Performance Comparison (SNR, SNR Gain, MSE), automated Evaluation Summary, and Saved Audio Outputs list.
+     - **Pages 3–4 (Filter Design Plots):** Paired IIR (`iir_pole_zero.png`, `iir_freqz.png`) and FIR (`fir_pole_zero.png`, `fir_freqz.png`) plots with captions.
+     - **Pages 5–7 (Signal Analysis Plots):** Full-width `signal_waveforms.png`, `fft_spectrum.png`, `dtft_comparison.png`, optional `fir_convolution.png`, and `spectrograms.png` with captions.
+
+
