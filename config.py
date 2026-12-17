@@ -8,7 +8,7 @@
 #   - Other variables are in their own modules
 #####################################################################################################
 INPUT_SOURCE = "microphone"          # "file" | "microphone" | "esp32"
-INPUT_FILE_PATH = "input_audio/sample.mp3"   # .wav or .mp3 (used when INPUT_SOURCE == "file")
+INPUT_FILE_PATH = "input_audio/sample2.mp3"   # .wav or .mp3 (used when INPUT_SOURCE == "file")
 RECORD_DURATION_SEC = 5.0      # microphone / esp32 recording length
 SAMPLE_RATE = 16000            # target sample rate for the whole pipeline (Hz)
 ADD_NOISE = False               # add Gaussian noise to the clean audio
