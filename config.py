@@ -7,11 +7,11 @@
 #   - Not all variables, only configuration/settings variables eg: sample_rate, cutoff_freq_low, cutoff_freq_high
 #   - Other variables are in their own modules
 #####################################################################################################
-INPUT_SOURCE = "file"          # "file" | "microphone" | "esp32"
+INPUT_SOURCE = "microphone"          # "file" | "microphone" | "esp32"
 INPUT_FILE_PATH = "input_audio/sample.mp3"   # .wav or .mp3 (used when INPUT_SOURCE == "file")
 RECORD_DURATION_SEC = 5.0      # microphone / esp32 recording length
 SAMPLE_RATE = 16000            # target sample rate for the whole pipeline (Hz)
-ADD_NOISE = True               # add Gaussian noise to the clean audio
+ADD_NOISE = False               # add Gaussian noise to the clean audio
 NOISE_SNR_DB = 15.0             # desired SNR in dB (lower = noisier)
 NOISE_SEED = 42
 MIC_DEVICE = None              # sounddevice device id/name, None = default

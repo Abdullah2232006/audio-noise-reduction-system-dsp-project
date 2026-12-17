@@ -483,17 +483,9 @@ def generate_pdf_report(
         max_h=96,
     )
 
-    # --- Page 6: DTFT & FIR Convolution ---
+    # --- Page 6: FIR Convolution ---
     pdf.add_page()
-    _section_heading(pdf, "9. DTFT & Convolution Analysis")
-    _add_plot_block(
-        pdf,
-        "DTFT Magnitude Comparison",
-        analysis_plots.get("dtft"),
-        "High-resolution Discrete-Time Fourier Transform comparison across normalized/Hz frequency.",
-        max_w=186,
-        max_h=96,
-    )
+    _section_heading(pdf, "9. Convolution Analysis")
     if "fir_convolution" in analysis_plots:
         _add_plot_block(
             pdf,
