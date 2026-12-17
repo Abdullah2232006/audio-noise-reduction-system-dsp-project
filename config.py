@@ -7,7 +7,7 @@
 #   - Not all variables, only configuration/settings variables eg: sample_rate, cutoff_freq_low, cutoff_freq_high
 #   - Other variables are in their own modules
 #####################################################################################################
-INPUT_SOURCE = "microphone"          # "file" | "microphone" | "esp32"
+INPUT_SOURCE = "file"          # "file" | "microphone" | "esp32"
 INPUT_FILE_PATH = "input_audio/sample.mp3"   # .wav or .mp3 (used when INPUT_SOURCE == "file")
 RECORD_DURATION_SEC = 5.0      # microphone / esp32 recording length
 SAMPLE_RATE = 16000            # target sample rate for the whole pipeline (Hz)
@@ -27,5 +27,5 @@ COMPENSATE_FIR_DELAY = True   # shift FIR output left by group delay in filters.
 
 # --- Output, Playback & Report Settings (Abdullah) ---
 OUTPUT_BASE_DIR = "outputs"    # base folder for timestamped run directories
-PLAY_AUDIO = True              # play noisy -> IIR -> FIR audio sequentially
+PLAY_AUDIO = False              # play noisy -> IIR -> FIR audio sequentially
 GENERATE_REPORT = True         # generate report_<timestamp>.pdf in the run folder

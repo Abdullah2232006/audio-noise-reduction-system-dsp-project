@@ -178,26 +178,26 @@ def _plot_spectrograms(signals: Dict[str, np.ndarray], fs: int, path: Path) -> N
     fig.tight_layout(); fig.savefig(path, dpi=150, bbox_inches="tight"); plt.close(fig)
 
 
-def _plot_dtft(signals: Dict[str, np.ndarray], fs: int, path: Path,
-               max_samples: int = 2048, frequency_points: int = 512) -> None:
-    """Directly evaluate the DTFT of a bounded beginning segment."""
-    freqs = np.linspace(0.0, fs / 2.0, frequency_points)
-    fig, ax = plt.subplots(figsize=(10, 5))
-    for key, label in (("clean", "Clean reference"), ("noisy", "Noisy input"),
-                       ("iir", "IIR output"), ("fir", "FIR output (aligned)")):
-        x = signals[key][:max_samples]
-        n = np.arange(x.size, dtype=np.float64)
-        values = np.empty(freqs.size, dtype=np.complex128)
-        # Chunk matrix creation to keep memory bounded.
-        for start in range(0, freqs.size, 64):
-            f = freqs[start:start + 64]
-            kernel = np.exp(-2j * np.pi * np.outer(f / fs, n))
-            values[start:start + f.size] = kernel @ x
-        db = 20 * np.log10(np.maximum(np.abs(values) / max(x.size, 1), 1e-12))
-        ax.plot(freqs, db, label=label, linewidth=0.9)
-    ax.set(title="DTFT magnitude (direct evaluation)", xlabel="Frequency (Hz)", ylabel="Magnitude (dB)")
-    ax.grid(True, alpha=0.25); ax.legend(); fig.tight_layout()
-    fig.savefig(path, dpi=150); plt.close(fig)
+# def _plot_dtft(signals: Dict[str, np.ndarray], fs: int, path: Path,
+#                max_samples: int = 2048, frequency_points: int = 512) -> None:
+#     """Directly evaluate the DTFT of a bounded beginning segment."""
+#     freqs = np.linspace(0.0, fs / 2.0, frequency_points)
+#     fig, ax = plt.subplots(figsize=(10, 5))
+#     for key, label in (("clean", "Clean reference"), ("noisy", "Noisy input"),
+#                        ("iir", "IIR output"), ("fir", "FIR output (aligned)")):
+#         x = signals[key][:max_samples]
+#         n = np.arange(x.size, dtype=np.float64)
+#         values = np.empty(freqs.size, dtype=np.complex128)
+#         # Chunk matrix creation to keep memory bounded.
+#         for start in range(0, freqs.size, 64):
+#             f = freqs[start:start + 64]
+#             kernel = np.exp(-2j * np.pi * np.outer(f / fs, n))
+#             values[start:start + f.size] = kernel @ x
+#         db = 20 * np.log10(np.maximum(np.abs(values) / max(x.size, 1), 1e-12))
+#         ax.plot(freqs, db, label=label, linewidth=0.9)
+#     ax.set(title="DTFT magnitude (direct evaluation)", xlabel="Frequency (Hz)", ylabel="Magnitude (dB)")
+#     ax.grid(True, alpha=0.25); ax.legend(); fig.tight_layout()
+#     fig.savefig(path, dpi=150); plt.close(fig)
 
 
 def _plot_fir_convolution(noisy: np.ndarray, fir: np.ndarray,
@@ -278,8 +278,8 @@ def analyze_audio(clean_audio: np.ndarray, noisy_audio: np.ndarray,
     ):
         func(aligned, fs, out / filename)
         plots[name] = str(out / filename)
-    _plot_dtft(aligned, fs, out / "dtft_comparison.png")
-    plots["dtft"] = str(out / "dtft_comparison.png")
+    # _plot_dtft(aligned, fs, out / "dtft_comparison.png")
+    # plots["dtft"] = str(out / "dtft_comparison.png")
     if _plot_fir_convolution(noisy, fir, filter_results.get("fir_coeffs"),
                              fs, out / "fir_convolution.png",
                              fir_delay=delay, fir_delay_compensated=comp):

@@ -38,11 +38,13 @@ def _cfg(name: str) -> Any:
     return getattr(config, name)
 
 
+# Convert text to Latin-1 safe characters for built-in FPDF fonts.
 def _latin1_safe(text: Any) -> str:
     """Convert text to Latin-1 safe characters for built-in FPDF fonts."""
     return str(text).encode("latin-1", errors="replace").decode("latin-1")
 
 
+# Make sure that the audio is 1D, otherwise return an error
 def _audio_1d(audio: np.ndarray, name: str = "audio") -> np.ndarray:
     """Return a contiguous 1D float32 array clipped to [-1.0, 1.0]."""
     arr = np.asarray(audio, dtype=np.float32).squeeze()
@@ -51,6 +53,7 @@ def _audio_1d(audio: np.ndarray, name: str = "audio") -> np.ndarray:
     return np.clip(arr, -1.0, 1.0)
 
 
+# Create a timestamped run directory with `audio/` and `graphs/` subfolders.
 def create_run_directories(
     base_dir: Optional[str | Path] = None,
     timestamp: Optional[str] = None,
@@ -73,6 +76,7 @@ def create_run_directories(
     }
 
 
+# Save clean, noisy, IIR-filtered, and FIR-filtered audio as `.wav` files in output/audio. 
 def save_audio_files(
     audio_dir: str | Path,
     timestamp: str,
@@ -105,6 +109,7 @@ def save_audio_files(
     return saved
 
 
+# Play noisy, IIR-filtered, and FIR-filtered audio
 def play_audio_comparison(
     sample_rate: int,
     noisy_audio: np.ndarray,
@@ -133,6 +138,7 @@ def play_audio_comparison(
         print(f"[Audio Playback] Warning: playback skipped ({exc}).")
 
 
+# Calculate signal's sample count, duration, peak, rms
 def _compute_signal_stats(signal_array: np.ndarray, sample_rate: int) -> Dict[str, float]:
     """Compute sample count, duration, peak amplitude, and RMS level."""
     arr = np.asarray(signal_array, dtype=np.float64).squeeze()
@@ -148,6 +154,7 @@ def _compute_signal_stats(signal_array: np.ndarray, sample_rate: int) -> Dict[st
     }
 
 
+# Handle NAN, finite numbers
 def _format_metric(value: float, precision: int = 2, unit: str = "") -> str:
     """Format finite numbers cleanly and handle inf/nan gracefully."""
     if math.isnan(value):
@@ -158,6 +165,7 @@ def _format_metric(value: float, precision: int = 2, unit: str = "") -> str:
     return f"{value:.{precision}f}{suffix}"
 
 
+# Provides consistend header and footer styling
 class _ReportPDF(FPDF):
     """FPDF subclass providing consistent header and footer styling."""
 
@@ -187,6 +195,7 @@ class _ReportPDF(FPDF):
         self.cell(0, 5, _latin1_safe(f"Page {self.page_no()} / {{nb}}"), align="C")
 
 
+# Render heading
 def _section_heading(pdf: _ReportPDF, title: str) -> None:
     """Render a styled section heading."""
     pdf.ln(2)
@@ -198,6 +207,7 @@ def _section_heading(pdf: _ReportPDF, title: str) -> None:
     pdf.ln(2)
 
 
+# Render tables
 def _draw_table(
     pdf: _ReportPDF,
     headers: Sequence[str],
@@ -230,6 +240,7 @@ def _draw_table(
     pdf.ln(2)
 
 
+# Render graphs
 def _add_plot_block(
     pdf: _ReportPDF,
     title: str,
@@ -267,36 +278,9 @@ def _add_plot_block(
     pdf.ln(3)
 
 
-def _build_conclusion(metrics: Dict[str, Dict[str, float]]) -> str:
-    """Generate a concise comparison takeaway from IIR and FIR metrics."""
-    noisy_snr = float(metrics["noisy"]["snr_db"])
-    iir_snr = float(metrics["iir"]["snr_db"])
-    fir_snr = float(metrics["fir"]["snr_db"])
-    iir_mse = float(metrics["iir"]["mse"])
-    fir_mse = float(metrics["fir"]["mse"])
 
-    if not (math.isfinite(iir_snr) and math.isfinite(fir_snr)):
-        return (
-            "SNR comparison is not applicable when the reference signal is identical to the input "
-            "or silent. Inspect the frequency-domain spectra and spectrograms below to evaluate "
-            "out-of-band noise attenuation."
-        )
-
-    winner = "IIR Butterworth" if iir_snr >= fir_snr else "FIR Band-Pass"
-    best_snr = max(iir_snr, fir_snr)
-    best_mse = min(iir_mse, fir_mse)
-    delta_str = ""
-    if math.isfinite(noisy_snr):
-        delta_str = f" (improving input SNR by {best_snr - noisy_snr:+.2f} dB)"
-
-    return (
-        f"Best Overall Filter: {winner} achieved the highest output SNR at {best_snr:.2f} dB"
-        f"{delta_str} with an MSE of {best_mse:.6f}. "
-        "IIR Butterworth provides sharp roll-off with low computational order and nonlinear phase, "
-        "whereas FIR offers exact linear phase in the passband at the cost of a constant group delay."
-    )
-
-
+# Main file function
+# Generates the report
 def generate_pdf_report(
     run_dir: str | Path,
     timestamp: str,
@@ -428,16 +412,8 @@ def generate_pdf_report(
         alignments=["L", "R", "R", "R", "R"],
     )
 
-    _section_heading(pdf, "5. Evaluation Summary")
-    pdf.set_fill_color(240, 245, 252)
-    pdf.set_draw_color(170, 190, 220)
-    pdf.set_font("Helvetica", "", 9.2)
-    pdf.set_text_color(25, 35, 50)
-    pdf.multi_cell(0, 5.2, _latin1_safe(_build_conclusion(metrics)), border=1, fill=True)
-    pdf.ln(4)
-
     if saved_audio_paths:
-        _section_heading(pdf, "6. Saved Audio Outputs")
+        _section_heading(pdf, "5. Saved Audio Outputs")
         audio_rows = [[k.upper(), p.name] for k, p in saved_audio_paths.items()]
         _draw_table(
             pdf,
@@ -449,7 +425,7 @@ def generate_pdf_report(
 
     # --- Page 3: IIR Filter Design Plots ---
     pdf.add_page()
-    _section_heading(pdf, "7. IIR Butterworth Filter Plots")
+    _section_heading(pdf, "6. IIR Butterworth Filter Plots")
     _add_plot_block(
         pdf,
         "IIR Pole-Zero Plot (Unit Circle)",
@@ -469,7 +445,7 @@ def generate_pdf_report(
 
     # --- Page 4: FIR Filter Design Plots ---
     pdf.add_page()
-    _section_heading(pdf, "8. FIR Band-Pass Filter Plots")
+    _section_heading(pdf, "7. FIR Band-Pass Filter Plots")
     _add_plot_block(
         pdf,
         "FIR Pole-Zero Plot (Unit Circle)",
@@ -489,7 +465,7 @@ def generate_pdf_report(
 
     # --- Page 5: Waveforms & FFT ---
     pdf.add_page()
-    _section_heading(pdf, "9. Time-Domain & Spectral Analysis")
+    _section_heading(pdf, "8. Time-Domain & Spectral Analysis")
     _add_plot_block(
         pdf,
         "Time-Domain Waveforms",
@@ -509,7 +485,7 @@ def generate_pdf_report(
 
     # --- Page 6: DTFT & FIR Convolution ---
     pdf.add_page()
-    _section_heading(pdf, "10. DTFT & Convolution Analysis")
+    _section_heading(pdf, "9. DTFT & Convolution Analysis")
     _add_plot_block(
         pdf,
         "DTFT Magnitude Comparison",
@@ -530,7 +506,7 @@ def generate_pdf_report(
 
     # --- Page 7: Spectrograms ---
     pdf.add_page()
-    _section_heading(pdf, "11. Time-Frequency Spectrograms")
+    _section_heading(pdf, "10. Time-Frequency Spectrograms")
     _add_plot_block(
         pdf,
         "2x2 Spectrogram Comparison (Clean, Noisy, IIR, FIR)",
